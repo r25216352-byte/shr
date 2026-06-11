@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Behnaa Moto - Meri Pyaari Behnaa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for premium romantic typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #4a000c 0%, #800020 50%, #ffb7c5 100%);
+            overflow-x: hidden;
+        }
+        
+        .romantic-title {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Red Velvet and Pink Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #4a000c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffb7c5;
+            border-radius: 10px;
+        }
+
+        /* Floating Hearts Animation */
+        .heart-float {
+            position: absolute;
+            bottom: -50px;
+            pointer-events: none;
+            animation: floatUp 8s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 3D Card Flip and Hover Effects */
+        .card-container {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        .card-container:hover .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Red Velvet Glow Effects */
+        .velvet-glow {
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.4), inset 0 0 15px rgba(128, 0, 32, 0.6);
+            border: 2px solid rgba(255, 183, 197, 0.5);
+        }
+
+        .text-glow {
+            text-shadow: 0 0 10px rgba(255, 183, 197, 0.8), 0 0 20px rgba(128, 0, 32, 0.5);
+        }
+
+        /* Animated Music Vinyl */
+        .vinyl-spin {
+            animation: spin 6s linear infinite;
+        }
+        .vinyl-paused {
+            animation-play-state: paused;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Cute Panda Animations */
+        @keyframes eyeBlink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        @keyframes pandaFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes earShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .panda-eye {
+            animation: eyeBlink 4s infinite;
+        }
+        .panda-container {
+            animation: pandaFloat 4s ease-in-out infinite;
+        }
+        .panda-ear-l, .panda-ear-r {
+            transform-origin: bottom center;
+            animation: earShake 3s ease-in-out infinite alternate;
+        }
+        .panda-heart {
+            transform-origin: center;
+            animation: heartPulse 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen relative flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Hearts Background Overlay Generator -->
+    <div id="hearts-container" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- Music Player Overlay Dialog (Initial interaction trigger to guarantee autoplay) -->
+    <div id="autoplay-modal" class="fixed inset-0 bg-black/85 flex items-center justify-center z-50 transition-opacity duration-500">
+        <div class="bg-gradient-to-br from-[#800020] to-[#4a000c] p-8 rounded-3xl max-w-sm w-full mx-4 text-center velvet-glow border border-pink-300/30">
+            <div class="w-20 h-20 bg-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                <i class="fa-solid fa-heart text-pink-400 text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-pink-200 mb-2">Behnaa Moto's World</h3>
+            <p class="text-pink-100/80 text-sm mb-6">Aapka apna banaya hua gaana (song.mp3) load ho raha hai. Isay background mein chalane ke liye niche click karein!</p>
+            <button onclick="startApp()" class="w-full py-3 bg-gradient-to-r from-pink-500 to-red-600 hover:from-pink-400 hover:to-red-500 text-white font-semibold rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                <i class="fa-solid fa-play mr-2"></i> Enter with Your Song
+            </button>
+        </div>
+    </div>
+
+    <!-- Audio Player loading local 'song.mp3' file -->
+    <audio id="romantic-song" loop>
+        <source src="song.mp3" type="audio/mpeg">
+        <source src="song.ogg" type="audio/ogg">
+        <source src="song.wav" type="audio/wav">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Header Section -->
+    <header class="w-full py-6 px-4 md:px-12 flex flex-col md:flex-row justify-between items-center gap-4 z-20 relative border-b border-pink-300/10 bg-black/20 backdrop-blur-md">
+        <div class="flex items-center gap-3">
+            <span class="text-pink-400 text-3xl animate-pulse"><i class="fa-solid fa-heart"></i></span>
+            <span class="romantic-title text-4xl md:text-5xl font-extrabold text-pink-200 text-glow">Behnaa Moto</span>
+        </div>
+        
+        <!-- Interactive Music Controller -->
+        <div class="flex items-center gap-4 bg-white/10 px-4 py-2 rounded-full border border-pink-300/20 backdrop-blur-sm">
+            <div class="relative w-10 h-10 rounded-full bg-pink-800 flex items-center justify-center overflow-hidden border border-pink-300/40 shadow-inner">
+                <i id="music-disc-icon" class="fa-solid fa-compact-disc text-pink-300 text-2xl vinyl-spin vinyl-paused"></i>
+            </div>
+            <div class="text-left">
+                <p class="text-xs text-pink-200 font-semibold tracking-wider uppercase">Your Custom Song</p>
+                <p id="music-status" class="text-[10px] text-pink-300/80 italic">Click Play to feel the magic</p>
+            </div>
+            <button id="music-btn" onclick="toggleMusic()" class="w-8 h-8 rounded-full bg-pink-500 hover:bg-pink-400 flex items-center justify-center transition shadow-lg">
+                <i id="play-pause-icon" class="fa-solid fa-play text-white text-xs"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="container mx-auto px-4 py-10 flex-grow z-20 relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <!-- Left Side: Interactive 3D Cute Panda "Behnaa Moto" -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center text-center">
+                <div class="relative panda-container bg-gradient-to-b from-pink-300/10 to-red-950/40 p-6 rounded-[50px] velvet-glow max-w-sm w-full backdrop-blur-md">
+                    
+                    <!-- Decorative Crown -->
+                    <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 text-yellow-400 drop-shadow-[0_4px_6px_rgba(251,191,36,0.6)] animate-bounce" style="animation-duration: 3s;">
+                        <i class="fa-solid fa-crown text-5xl"></i>
+                    </div>
+
+                    <!-- SVG 3D-Look Panda with Red Velvet Heart -->
+                    <svg class="w-64 h-64 mx-auto drop-shadow-[0_10px_15px_rgba(0,0,0,0.5)]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="pinkGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fff5f6" />
+                                <stop offset="100%" stop-color="#fbc3cf" />
+                            </radialGradient>
+                            <radialGradient id="darkGray" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#4a4a4a" />
+                                <stop offset="100%" stop-color="#1a1a1a" />
+                            </radialGradient>
+                            <linearGradient id="velvetHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff3366" />
+                                <stop offset="50%" stop-color="#b3002d" />
+                                <stop offset="100%" stop-color="#66001a" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Left Ear -->
+                        <circle class="panda-ear-l" cx="55" cy="50" r="22" fill="url(#darkGray)" />
+                        <!-- Right Ear -->
+                        <circle class="panda-ear-r" cx="145" cy="50" r="22" fill="url(#darkGray)" />
+                        
+                        <!-- Ear Highlights -->
+                        <circle cx="55" cy="50" r="12" fill="#ffb7c5" opacity="0.4" />
+                        <circle cx="145" cy="50" r="12" fill="#ffb7c5" opacity="0.4" />
+
+                        <!-- Panda Body -->
+                        <ellipse cx="100" cy="140" rx="65" ry="50" fill="url(#darkGray)" />
+                        
+                        <!-- White Tummy -->
+                        <ellipse cx="100" cy="145" rx="45" ry="35" fill="white" />
+
+                        <!-- Panda Head -->
+                        <circle cx="100" cy="95" r="55" fill="url(#pinkGlow)" stroke="#fbc3cf" stroke-width="2" />
+
+                        <!-- Cheek Blush -->
+                        <ellipse cx="60" cy="115" rx="10" ry="6" fill="#ff69b4" opacity="0.6" />
+                        <ellipse cx="140" cy="115" rx="10" ry="6" fill="#ff69b4" opacity="0.6" />
+
+                        <!-- Left Eye Patch -->
+                        <ellipse cx="68" cy="95" rx="16" ry="20" fill="url(#darkGray)" transform="rotate(-15, 68, 95)" />
+                        <!-- Right Eye Patch -->
+                        <ellipse cx="132" cy="95" rx="16" ry="20" fill="url(#darkGray)" transform="rotate(15, 132, 95)" />
+
+                        <!-- Left Eye -->
+                        <g class="panda-eye" style="transform-origin: 68px 95px;">
+                            <circle cx="68" cy="95" r="7" fill="white" />
+                            <circle cx="66" cy="93" r="3" fill="#1a1a1a" />
+                            <circle cx="70" cy="94" r="2" fill="white" />
+                        </g>
+
+                        <!-- Right Eye -->
+                        <g class="panda-eye" style="transform-origin: 132px 95px;">
+                            <circle cx="132" cy="95" r="7" fill="white" />
+                            <circle cx="130" cy="93" r="3" fill="#1a1a1a" />
+                            <circle cx="134" cy="94" r="2" fill="white" />
+                        </g>
+
+                        <!-- Snout -->
+                        <ellipse cx="100" cy="108" rx="10" ry="7" fill="white" />
+                        <!-- Nose -->
+                        <path d="M 94 105 Q 100 101 106 105 Q 100 112 94 105" fill="#1a1a1a" />
+                        <!-- Smile -->
+                        <path d="M 96 111 Q 100 115 104 111" stroke="#1a1a1a" stroke-width="1.5" fill="none" />
+
+                        <!-- Hands holding heart -->
+                        <ellipse cx="60" cy="135" rx="14" ry="10" fill="url(#darkGray)" />
+                        <ellipse cx="140" cy="135" rx="14" ry="10" fill="url(#darkGray)" />
+
+                        <!-- Red Velvet Heart in Center -->
+                        <g class="panda-heart">
+                            <path d="M 100 145 C 80 120, 65 140, 100 170 C 135 140, 120 120, 100 145 Z" fill="url(#velvetHeart)" filter="drop-shadow(0px 3px 5px rgba(255,0,0,0.5))" />
+                            <text x="100" y="148" font-family="'Great Vibes', cursive" font-size="14" font-weight="bold" fill="#ffeaee" text-anchor="middle">Moto</text>
+                        </g>
+                    </svg>
+
+                    <!-- Text below Panda -->
+                    <div class="mt-4">
+                        <span class="inline-block bg-pink-500/30 text-pink-200 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider velvet-glow">Sweet Panda Moto</span>
+                        <p class="text-pink-100/90 italic text-sm mt-2">"Behnaa Moto sab se pyaari, sab se nayari! ❤"</p>
+                        
+                        <button onclick="pandaTalk()" class="mt-4 px-5 py-2 bg-gradient-to-r from-red-600 to-pink-500 hover:from-red-500 hover:to-pink-400 rounded-full font-semibold text-xs tracking-wider transition duration-300 shadow-md">
+                            <i class="fa-solid fa-comment-heart mr-1"></i> Make Moto Talk
+                        </button>
+                    </div>
+
+                    <!-- Speech Bubble overlay -->
+                    <div id="speech-bubble" class="absolute -top-12 left-0 right-0 mx-auto w-11/12 bg-white text-gray-800 p-3 rounded-2xl shadow-2xl border-2 border-pink-400 opacity-0 transform scale-90 transition-all duration-300 pointer-events-none text-sm font-semibold z-30">
+                        <p id="speech-text">Assalam-o-Alaikum! Main hoon Behnaa Moto ki pyari sweet Panda! 🐼</p>
+                        <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 rotate-45 w-4 h-4 bg-white border-r-2 border-b-2 border-pink-400"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Beautiful 3D Card Deck with Roman Urdu Talks -->
+            <div class="lg:col-span-7 flex flex-col justify-center">
+                <div class="mb-6 text-center lg:text-left">
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-pink-100 text-glow leading-tight">
+                        Behnaa Moto Ke Liye <br class="hidden md:block">
+                        <span class="romantic-title text-pink-300 text-5xl md:text-7xl">Dil Se Roman Urdu</span> Baatein!
+                    </h2>
+                    <p class="text-pink-200/80 text-sm md:text-base mt-2">
+                        Cards ke upar hover ya click karein aur Behnaa Moto ke liye hamari pyari baatein dekhein! ✨
+                    </p>
+                </div>
+
+                <!-- 3D Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Card 1 -->
+                    <div class="card-container h-64 cursor-pointer">
+                        <div class="card-inner w-full h-full relative">
+                            <!-- Front of Card -->
+                            <div class="card-front absolute inset-0 rounded-2xl p-6 bg-gradient-to-tr from-[#66001a] via-[#990026] to-[#ffb7c5]/30 flex flex-col justify-between velvet-glow">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-pink-300 text-xl"><i class="fa-solid fa-heart"></i></span>
+                                    <span class="text-xs text-pink-300 uppercase tracking-widest bg-pink-900/40 px-3 py-1 rounded-full">Dil Ki Baat</span>
+                                </div>
+                                <div class="text-center">
+                                    <h4 class="romantic-title text-3xl text-pink-200 text-glow">Behnaa Moto</h4>
+                                    <p class="text-pink-100/70 text-xs mt-1">Sinf-e-Ahan, Behtareen Rehnuma</p>
+                                </div>
+                                <div class="text-right text-xs text-pink-200/50">Hover/Tap to reveal...</div>
+                            </div>
+                            <!-- Back of Card -->
+                            <div class="card-back absolute inset-0 rounded-2xl p-6 bg-gradient-to-bl from-white via-pink-100 to-pink-200 text-red-950 flex flex-col justify-between shadow-2xl border-2 border-pink-400">
+                                <div class="text-center my-auto">
+                                    <p class="font-bold text-lg md:text-xl text-red-800 leading-relaxed italic">
+                                        "Behnaa Moto aap hamare dil ka sukoon hain. Apka pyar aur fikar hamare liye sab se qeemti tohfa hai."
+                                    </p>
+                                </div>
+                                <div class="text-center text-xs font-semibold text-pink-600">
+                                    Always and Forever ❤
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="card-container h-64 cursor-pointer">
+                        <div class="card-inner w-full h-full relative">
+                            <!-- Front of Card -->
+                            <div class="card-front absolute inset-0 rounded-2xl p-6 bg-gradient-to-tr from-[#66001a] via-[#990026] to-[#ffb7c5]/30 flex flex-col justify-between velvet-glow">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-pink-300 text-xl"><i class="fa-solid fa-star"></i></span>
+                                    <span class="text-xs text-pink-300 uppercase tracking-widest bg-pink-900/40 px-3 py-1 rounded-full">Anmol Rishta</span>
+                                </div>
+                                <div class="text-center">
+                                    <h4 class="romantic-title text-3xl text-pink-200 text-glow">Behad Pyari Behnaa</h4>
+                                    <p class="text-pink-100/70 text-xs mt-1">Har dukh ki dawa, pyaari hansi</p>
+                                </div>
+                                <div class="text-right text-xs text-pink-200/50">Hover/Tap to reveal...</div>
+                            </div>
+                            <!-- Back of Card -->
+                            <div class="card-back absolute inset-0 rounded-2xl p-6 bg-gradient-to-bl from-white via-pink-100 to-pink-200 text-red-950 flex flex-col justify-between shadow-2xl border-2 border-pink-400">
+                                <div class="text-center my-auto">
+                                    <p class="font-bold text-lg md:text-xl text-red-800 leading-relaxed italic">
+                                        "Har mushkil raah aasaan ho jati hai jab Behnaa Moto ka sath sath hota hai. Rab hamesha apko muskurata rakhe!"
+                                    </p>
+                                </div>
+                                <div class="text-center text-xs font-semibold text-pink-600">
+                                    Duaon Ke Sath 🌸
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="card-container h-64 cursor-pointer">
+                        <div class="card-inner w-full h-full relative">
+                            <!-- Front of Card -->
+                            <div class="card-front absolute inset-0 rounded-2xl p-6 bg-gradient-to-tr from-[#66001a] via-[#990026] to-[#ffb7c5]/30 flex flex-col justify-between velvet-glow">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-pink-300 text-xl"><i class="fa-solid fa-sparkles"></i></span>
+                                    <span class="text-xs text-pink-300 uppercase tracking-widest bg-pink-900/40 px-3 py-1 rounded-full">Pyaari Baatein</span>
+                                </div>
+                                <div class="text-center">
+                                    <h4 class="romantic-title text-3xl text-pink-200 text-glow">Moto Di Jaan</h4>
+                                    <p class="text-pink-100/70 text-xs mt-1">Narm o mulaim jazbaat</p>
+                                </div>
+                                <div class="text-right text-xs text-pink-200/50">Hover/Tap to reveal...</div>
+                            </div>
+                            <!-- Back of Card -->
+                            <div class="card-back absolute inset-0 rounded-2xl p-6 bg-gradient-to-bl from-white via-pink-100 to-pink-200 text-red-950 flex flex-col justify-between shadow-2xl border-2 border-pink-400">
+                                <div class="text-center my-auto">
+                                    <p class="font-bold text-lg md:text-xl text-red-800 leading-relaxed italic">
+                                        "Behnaa Moto jesa koi nahi! Aap ek aesi shakhsiyat hain jin se mil kar dil ko sukoon aur khushi milti hai."
+                                    </p>
+                                </div>
+                                <div class="text-center text-xs font-semibold text-pink-600">
+                                    Dil Se Behad Pyar 🌹
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="card-container h-64 cursor-pointer">
+                        <div class="card-inner w-full h-full relative">
+                            <!-- Front of Card -->
+                            <div class="card-front absolute inset-0 rounded-2xl p-6 bg-gradient-to-tr from-[#66001a] via-[#990026] to-[#ffb7c5]/30 flex flex-col justify-between velvet-glow">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-pink-300 text-xl"><i class="fa-solid fa-moon"></i></span>
+                                    <span class="text-xs text-pink-300 uppercase tracking-widest bg-pink-900/40 px-3 py-1 rounded-full">Anmol Dua</span>
+                                </div>
+                                <div class="text-center">
+                                    <h4 class="romantic-title text-3xl text-pink-200 text-glow">Shehzadi Moto</h4>
+                                    <p class="text-pink-100/70 text-xs mt-1">Gulaab ki tarha khilti muskaan</p>
+                                </div>
+                                <div class="text-right text-xs text-pink-200/50">Hover/Tap to reveal...</div>
+                            </div>
+                            <!-- Back of Card -->
+                            <div class="card-back absolute inset-0 rounded-2xl p-6 bg-gradient-to-bl from-white via-pink-100 to-pink-200 text-red-950 flex flex-col justify-between shadow-2xl border-2 border-pink-400">
+                                <div class="text-center my-auto">
+                                    <p class="font-bold text-lg md:text-xl text-red-800 leading-relaxed italic">
+                                        "Aapki hansi se roshan hamara jahaan hai. Allah tallah Behnaa Moto ko dunya ki saari khushiyan aur kamyabi ata farmaye!"
+                                    </p>
+                                </div>
+                                <div class="text-center text-xs font-semibold text-pink-600">
+                                    Hamesha Kush Rahein ✨
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Interactive Connection Section (Red Velvet Box) -->
+        <div class="mt-16 bg-gradient-to-r from-[#5a0011] via-[#800020] to-[#5a0011] p-8 rounded-[40px] velvet-glow max-w-4xl mx-auto backdrop-blur-md">
+            <h3 class="romantic-title text-4xl text-center text-pink-200 text-glow mb-6">Dil Ka Connection & Sweet Message</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Heart Matcher/Love Calculator -->
+                <div class="bg-black/30 p-6 rounded-3xl border border-pink-300/10">
+                    <h4 class="text-pink-200 font-bold text-lg mb-4 text-center"><i class="fa-solid fa-heart-circle-check mr-2 text-pink-400"></i> Behnaa Moto Matcher</h4>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-pink-300 mb-1 font-semibold">Apka Naam (Your Name)</label>
+                            <input id="lover-name" type="text" placeholder="Apna naam likhein..." class="w-full bg-white/10 border border-pink-300/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-pink-300 mb-1 font-semibold">Behnaa Ka Naam (Behnaa Moto)</label>
+                            <input type="text" value="Behnaa Moto" disabled class="w-full bg-white/5 border border-pink-300/10 rounded-lg px-3 py-2 text-pink-300/80 cursor-not-allowed text-sm font-semibold">
+                        </div>
+                        <button onclick="calculateLove()" class="w-full py-2 bg-gradient-to-r from-pink-500 to-red-600 hover:from-pink-400 hover:to-red-500 rounded-lg text-sm font-bold tracking-wider transition">
+                            Calculate Connection %
+                        </button>
+                    </div>
+
+                    <!-- Score Result Container -->
+                    <div id="love-result" class="hidden mt-6 text-center animate-fade-in">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-pink-500/20 text-pink-300 text-2xl font-bold border border-pink-300/30 relative mb-2">
+                            <span id="love-score">99%</span>
+                        </div>
+                        <p id="love-comment" class="text-xs text-pink-100 font-semibold italic">"Unmatched, unparalleled sisterly and lovely bond!"</p>
+                    </div>
+                </div>
+
+                <!-- Custom Audio/Song Helper info -->
+                <div class="bg-black/30 p-6 rounded-3xl border border-pink-300/10 flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-pink-200 font-bold text-lg mb-2 text-center"><i class="fa-solid fa-music mr-2 text-pink-400"></i> Your Customized Song Info</h4>
+                        <p class="text-[12px] text-pink-200/80 leading-relaxed mb-4">
+                            Suno! Humein aapka gaana chalana bohat pasand hai. Apne computer ya mobile par jahan is page ko save kiya hai, theek usi jagah par apni music file rakhein aur uska naam <strong>song.mp3</strong> rakh dein!
+                        </p>
+                        <div class="bg-pink-950/40 p-3 rounded-lg border border-pink-300/20 text-center text-xs text-pink-200">
+                            <strong>Note:</strong> Jab aap enter karenge, aapka apna hi song chalega!
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-pink-300/10 text-center">
+                        <p class="text-xs text-pink-300 italic">"Gane ki dhun, Behnaa Moto ke sang."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-6 text-center bg-black/40 backdrop-blur-md border-t border-pink-300/10 z-20 relative">
+        <p class="text-xs text-pink-200/70">
+            Made with <i class="fa-solid fa-heart text-red-500 animate-pulse"></i> for dearest <span class="font-bold text-pink-300">Behnaa Moto</span>
+        </p>
+        <p class="text-[10px] text-pink-200/40 mt-1">© 2026 Behnaa Moto Premium Romantic Celebration Hub. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Floating Heart Generator Function
+        function createHeart() {
+            const container = document.getElementById('hearts-container');
+            if(!container) return;
+
+            const heart = document.createElement('div');
+            heart.classList.add('heart-float', 'text-pink-400/80');
+            
+            const icons = ['fa-solid fa-heart', 'fa-regular fa-heart', 'fa-solid fa-spa', 'fa-solid fa-wand-magic-sparkles'];
+            const chosenIcon = icons[Math.floor(Math.random() * icons.length)];
+            
+            heart.innerHTML = `<i class="${chosenIcon}"></i>`;
+            
+            const randomX = Math.random() * 100;
+            const randomSize = Math.random() * 20 + 10;
+            const duration = Math.random() * 5 + 5;
+            const delay = Math.random() * 3;
+
+            heart.style.left = `${randomX}%`;
+            heart.style.fontSize = `${randomSize}px`;
+            heart.style.animationDuration = `${duration}s`;
+            heart.style.animationDelay = `${delay}s`;
+            
+            const colors = ['#ffb7c5', '#ff69b4', '#ff3366', '#ff0033', '#ffffff'];
+            heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+            container.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, (duration + delay) * 1000);
+        }
+
+        // Generate initial hearts and continue intervals
+        for (let i = 0; i < 20; i++) {
+            setTimeout(createHeart, i * 300);
+        }
+        setInterval(createHeart, 600);
+
+        // Music Control Core Logic
+        const song = document.getElementById('romantic-song');
+        const playBtn = document.getElementById('music-btn');
+        const playPauseIcon = document.getElementById('play-pause-icon');
+        const discIcon = document.getElementById('music-disc-icon');
+        const statusText = document.getElementById('music-status');
+        const modal = document.getElementById('autoplay-modal');
+
+        function startApp() {
+            modal.style.opacity = '0';
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 500);
+
+            playSong();
+        }
+
+        function playSong() {
+            song.play().then(() => {
+                playPauseIcon.classList.remove('fa-play');
+                playPauseIcon.classList.add('fa-pause');
+                discIcon.classList.remove('vinyl-paused');
+                statusText.innerText = "Playing your song! 🎵";
+            }).catch(e => {
+                console.log("Autoplay was blocked initially. Click to start.", e);
+                statusText.innerText = "Click Play Button to start";
+            });
+        }
+
+        function toggleMusic() {
+            if (song.paused) {
+                song.play().then(() => {
+                    playPauseIcon.classList.remove('fa-play');
+                    playPauseIcon.classList.add('fa-pause');
+                    discIcon.classList.remove('vinyl-paused');
+                    statusText.innerText = "Playing your song! 🎵";
+                }).catch(err => {
+                    showCustomMessage("Please ensure 'song.mp3' exists in your folder.");
+                });
+            } else {
+                song.pause();
+                playPauseIcon.classList.add('fa-pause');
+                playPauseIcon.classList.add('fa-play');
+                discIcon.classList.add('vinyl-paused');
+                statusText.innerText = "Music Paused";
+            }
+        }
+
+        function showCustomMessage(msg) {
+            const notify = document.createElement('div');
+            notify.className = "fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-pink-500 to-red-600 px-6 py-3 rounded-full text-white font-semibold shadow-2xl border border-white/20 z-50 animate-bounce";
+            notify.innerHTML = `<i class="fa-solid fa-sparkles mr-2 text-yellow-300"></i> ${msg}`;
+            document.body.appendChild(notify);
+            
+            setTimeout(() => {
+                notify.remove();
+            }, 3000);
+        }
+
+        // Animated Panda "Behnaa Moto" Talking Dialog Lines
+        const pandaQuotes = [
+            "Assalam-o-Alaikum! Main hoon Behnaa Moto ki sab se cute, loving Panda! 🐼❤",
+            "Behnaa Moto dunya ki sab se behtareen aur pyaari insaan hain! Hamesha hansti rahein! ✨",
+            "Suno! Behnaa Moto se pyaara is jahaan mein koi aur ho hi nahi sakta! 🌹",
+            "Behnaa Moto ka dil ek bilkul red velvet cake jesa narm o mulaim aur meetha hai! 🎂🍰",
+            "Behnaa! Aap sab ki ankhon ka tara hain, Allah aapko har buri nazar se bachaye! 🌟",
+            "Main pyaari Behnaa Moto ke liye hamesha dher saari duayein mangti hoon! 🌸✨"
+        ];
+
+        let quoteIndex = 0;
+        function pandaTalk() {
+            const speechBubble = document.getElementById('speech-bubble');
+            const speechText = document.getElementById('speech-text');
+            
+            speechText.innerText = pandaQuotes[quoteIndex];
+            quoteIndex = (quoteIndex + 1) % pandaQuotes.length;
+            
+            speechBubble.style.opacity = '1';
+            speechBubble.style.transform = 'scale(1)';
+            
+            for(let i=0; i<5; i++) {
+                createHeart();
+            }
+
+            setTimeout(() => {
+                speechBubble.style.opacity = '0';
+                speechBubble.style.transform = 'scale(0.9)';
+            }, 4000);
+        }
+
+        // Connection Calculation Logic
+        function calculateLove() {
+            const loverName = document.getElementById('lover-name').value.trim();
+            const resultDiv = document.getElementById('love-result');
+            const scoreSpan = document.getElementById('love-score');
+            const commentP = document.getElementById('love-comment');
+
+            if (!loverName) {
+                showCustomMessage("Pehle apna naam enter karein!");
+                return;
+            }
+
+            let connectionScore = 100;
+            let loveComments = "";
+
+            if (loverName.toLowerCase() === 'moto' || loverName.toLowerCase() === 'behnaa' || loverName.toLowerCase() === 'behnaa moto') {
+                connectionScore = 100;
+                loveComments = "Pure perfection! Unlimited pure sisterly and lovely connection! ❤✨";
+            } else {
+                let charSum = 0;
+                for (let i = 0; i < loverName.length; i++) {
+                    charSum += loverName.charCodeAt(i);
+                }
+                connectionScore = 90 + (charSum % 11);
+                
+                const commentsList = [
+                    "Aisa rishta jo sadiyon tak yaad rakha jaye! Behtareen bond! 💕",
+                    "Aapka aur Behnaa Moto ka connection behad anmol hai! 🌹",
+                    "SubhanAllah! Bohat hi khoobsurat dil ka rishta hai dono ka! ✨",
+                    "Behnaa Moto aapko dher sara pyar aur dua bhej rahi hain! 🌟"
+                ];
+                loveComments = commentsList[charSum % commentsList.length];
+            }
+
+            scoreSpan.innerText = `${connectionScore}%`;
+            commentP.innerText = loveComments;
+
+            resultDiv.classList.remove('hidden');
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            for (let i = 0; i < 15; i++) {
+                setTimeout(createHeart, i * 150);
+            }
+        }
+    </script>
+</body>
+</html>
